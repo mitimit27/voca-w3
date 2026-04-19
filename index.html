@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flora and Ulysses 단어 테스트</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&display=swap');
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #f8fafc; }
+        .quiz-card { transition: all 0.3s ease; }
+        .quiz-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <header class="mb-10 text-center">
+            <h1 class="text-3xl font-bold text-slate-800 mb-2">Flora and Ulysses Word Quiz</h1>
+            <p class="text-slate-600">제공된 단어 목록을 바탕으로 한 20문항 테스트</p>
+            <div class="h-1 w-20 bg-indigo-500 mx-auto mt-4 rounded-full"></div>
+        </header>
+
+        <div id="quiz-container" class="space-y-6">
+            <!-- Questions will be injected here -->
+        </div>
+
+        <div class="mt-12 text-center">
+            <button onclick="checkAnswers()" class="bg-indigo-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-indigo-700 transition shadow-lg">
+                결과 확인하기
+            </button>
+        </div>
+
+        <div id="result-modal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl">
+                <h2 class="text-2xl font-bold mb-4">테스트 결과</h2>
+                <p id="score-text" class="text-4xl font-black text-indigo-600 mb-6">0 / 20</p>
+                <button onclick="closeModal()" class="w-full bg-slate-800 text-white py-2 rounded-lg font-medium">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const words = [
+            { w: "Literal", m: "문자 그대로의" },
+            { w: "Random", m: "무작위의 / 예측 불가능한" },
+            { w: "Annoyance", m: "짜증" },
+            { w: "Submerge", m: "잠기다 / 잠수하다" },
+            { w: "Doubt", m: "의심(하다)" },
+            { w: "Deplete", m: "고갈시키다 / 줄이다" },
+            { w: "Arch-nemesis", m: "숙적 / 최대 적" },
+            { w: "Scruff", m: "(목덜미의) 가죽 / 뒷덜미" },
+            { w: "Accountant", m: "회계사" },
+            { w: "Silverware", m: "은식기류" },
+            { w: "Typewriter", m: "타자기" },
+            { w: "In cahoots", m: "한패가 되어 / 공모" },
+            { w: "Stall", m: "시간을 끌다" },
+            { w: "Inevitable", m: "피할 수 없는 / 필연적인" },
+            { w: "Showdown", m: "최후의 결판" },
+            { w: "Loamy", m: "비옥한 흙의 / 흙 냄새가 나는" },
+            { w: "Tang", m: "톡 쏘는 맛(향) / 냄새" },
+            { w: "Stench", m: "악취 / 지독한 냄새" },
+            { w: "Ruthless", m: "무자비한" },
+            { w: "Malfeasance", m: "부정행위 / 나쁜 짓" }
+        ];
+
+        function initQuiz() {
+            const container = document.getElementById('quiz-container');
+            words.forEach((item, index) => {
+                // Generate 3 random wrong meanings for options
+                let options = [item.m];
+                while(options.length < 4) {
+                    let randomWord = words[Math.floor(Math.random() * words.length)].m;
+                    if(!options.includes(randomWord)) options.push(randomWord);
+                }
+                options.sort(() => Math.random() - 0.5);
+
+                const card = document.createElement('div');
+                card.className = "quiz-card bg-white p-6 rounded-xl border border-slate-200 shadow-sm";
+                card.innerHTML = `
+                    <div class="flex items-start gap-4">
+                        <span class="bg-indigo-100 text-indigo-700 font-bold px-3 py-1 rounded-md text-sm">${index + 1}</span>
+                        <div class="flex-1">
+                            <p class="text-xl font-bold text-slate-800 mb-4">${item.w}</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                ${options.map(opt => `
+                                    <label class="flex items-center p-3 rounded-lg border border-slate-100 hover:bg-slate-50 cursor-pointer transition">
+                                        <input type="radio" name="q${index}" value="${opt}" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+                                        <span class="ml-3 text-slate-700">${opt}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function checkAnswers() {
+            let score = 0;
+            words.forEach((item, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                if(selected && selected.value === item.m) {
+                    score++;
+                }
+            });
+            document.getElementById('score-text').innerText = `${score} / ${words.length}`;
+            document.getElementById('result-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('result-modal').classList.add('hidden');
+        }
+
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
